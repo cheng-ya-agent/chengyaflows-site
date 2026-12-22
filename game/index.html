@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star Catcher — 60 Second Run</title><style>body{margin:0;background:#0b1026;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{text-align:center}canvas{background:linear-gradient(#111a3d,#070b1d);border:2px solid #5b7cff;border-radius:16px;max-width:94vw;touch-action:none}button{font-size:18px;padding:10px 22px;border:0;border-radius:999px;background:#ffd166;cursor:pointer}</style></head><body><main><h1>⭐ Star Catcher</h1><p>Move with mouse / touch / ← →. Catch stars, avoid meteors. 60 seconds.</p><p id="hud">Score 0 · Time 60 · Lives 3</p><canvas id="c" width="640" height="420"></canvas><p><button id="start">Start</button></p></main><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),hud=document.getElementById('hud');let px=320,items=[],score=0,lives=3,time=60,playing=false,last=0,spawn=0;
+function reset(){px=320;items=[];score=0;lives=3;time=60;playing=true;last=performance.now();requestAnimationFrame(loop)}
+document.getElementById('start').onclick=reset;
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();px=(e.clientX-r.left)*640/r.width});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')px-=28;if(e.key==='ArrowRight')px+=28});
+function loop(t){if(!playing)return;const dt=Math.min(.05,(t-last)/1000);last=t;time-=dt;spawn-=dt;
+if(spawn<=0){spawn=.55;items.push({x:30+Math.random()*580,y:-20,v:130+Math.random()*150,bad:Math.random()<.25})}
+x.clearRect(0,0,640,420);x.font='34px serif';x.fillText('🧺',px-17,405);
+items=items.filter(i=>{i.y+=i.v*dt;x.fillText(i.bad?'☄️':'⭐',i.x-15,i.y);
+if(i.y>375&&i.y<415&&Math.abs(i.x-px)<42){if(i.bad)lives--;else score+=10;return false}return i.y<440});
+hud.textContent=`Score ${score} · Time ${Math.max(0,Math.ceil(time))} · Lives ${lives}`;
+if(time<=0||lives<=0){playing=false;hud.textContent=`Game over — Score ${score}. Press Start to play again.`;return}
+requestAnimationFrame(loop)}
+x.font='28px system-ui';x.fillStyle='#fff';x.fillText('Press Start',255,210);
+</script></body></html>
